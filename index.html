@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto: Analizador de Sentimiento de Reseñas de Películas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom-color: transparent;
+            color: #6b7280;
+        }
+        .section {
+            display: none;
+        }
+        .section-active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .result-card {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Ocean Blue -->
+    <!-- Application Structure Plan: Se ha diseñado una aplicación de una sola página con navegación por pestañas (Resumen, Proceso, Modelo Interactivo, Plan de Ejecución). Esta estructura se eligió para segmentar la información de manera lógica, permitiendo al usuario explorar el proyecto de forma no lineal y centrarse en las áreas de su interés. El "Modelo Interactivo" se convierte en el punto focal, transformando un concepto teórico en una experiencia práctica y atractiva, lo que mejora significativamente la comprensión y el engagement en comparación con la lectura de un documento estático. -->
+    <!-- Visualization & Content Choices: 
+        - Resumen del Proyecto: Tarjetas con íconos (HTML/Tailwind) para presentar el problema, la oportunidad y la audiencia de forma visual y concisa. Objetivo: Informar.
+        - Proceso de Datos: Un diagrama de flujo horizontal (HTML/Tailwind) para visualizar las etapas del proyecto. Esto es más intuitivo que una lista. Objetivo: Organizar.
+        - Distribución del Dataset: Un gráfico de dona (Chart.js/Canvas) muestra la composición de los datos de entrenamiento (50% positivos, 50% negativos). Objetivo: Contextualizar.
+        - Modelo Interactivo: Un área de texto y un botón (HTML/JS) que simula el análisis de sentimiento. Proporciona una demostración práctica del producto final. Objetivo: Enganchar/Demostrar.
+        - Plan de Ejecución: Una línea de tiempo estilizada (HTML/Tailwind) para presentar las fases del proyecto de manera clara. Objetivo: Informar.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">Propuesta de Proyecto: Analizador de Sentimiento</h1>
+            <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900">Proyecto de Ciencia de Datos</h2>
+            <p class="mt-2 text-lg text-slate-600">Una herramienta basada en datos para entender la opinión del público cinematográfico.</p>
+        </header>
+
+        <nav class="border-b border-slate-200 mb-8">
+            <ul class="flex justify-center -mb-px space-x-4 sm:space-x-8 text-sm sm:text-base">
+                <li><button data-tab="resumen" class="tab tab-active py-4 px-1 border-b-2">Resumen</button></li>
+                <li><button data-tab="proceso" class="tab tab-inactive py-4 px-1 border-b-2">El Proceso</button></li>
+                <li><button data-tab="modelo" class="tab tab-inactive py-4 px-1 border-b-2">Modelo Interactivo</button></li>
+                <li><button data-tab="plan" class="tab tab-inactive py-4 px-1 border-b-2">Plan de Ejecución</button></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="resumen" class="section section-active">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                     <h2 class="text-2xl font-semibold text-slate-900">Contexto y Propuesta de Valor</h2>
+                     <p class="mt-2 text-slate-600">En la industria del cine, entender la recepción del público es clave. Este proyecto propone una solución automática para analizar miles de reseñas de películas, transformando texto en insights valiosos para la toma de decisiones estratégicas.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex justify-center items-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mx-auto mb-4">
+                            <span>&#128269;</span>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">El Problema</h3>
+                        <p class="text-slate-600 text-sm">Analizar manualmente miles de reseñas es ineficiente y costoso. Se pierde información valiosa sobre la opinión del público a gran escala.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex justify-center items-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mx-auto mb-4">
+                            <span>&#128161;</span>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">La Oportunidad</h3>
+                        <p class="text-slate-600 text-sm">Crear un producto que automatice el análisis de sentimiento, ofreciendo una visión clara y rápida del sentir general del público.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                         <div class="flex justify-center items-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mx-auto mb-4">
+                            <span>&#128101;</span>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">La Audiencia</h3>
+                        <p class="text-slate-600 text-sm">Productores, distribuidores y equipos de marketing que necesitan datos para optimizar sus estrategias y producciones.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="proceso" class="section">
+                 <div class="text-center max-w-3xl mx-auto mb-12">
+                     <h2 class="text-2xl font-semibold text-slate-900">Nuestro Proceso de Datos</h2>
+                     <p class="mt-2 text-slate-600">Para construir nuestro modelo, seguimos un flujo de trabajo estructurado que va desde la recolección de los datos hasta la creación y evaluación del modelo predictivo. Cada paso es crucial para asegurar la calidad y precisión del resultado final.</p>
+                </div>
+                <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-0">
+                    <div class="text-center p-4 bg-white rounded-lg shadow-sm w-full md:w-auto">
+                        <p class="font-semibold">1. Datos</p>
+                        <p class="text-xs text-slate-500">Dataset de IMDb con 50k reseñas</p>
+                    </div>
+                    <div class="text-2xl text-slate-400 mx-4">&#8594;</div>
+                    <div class="text-center p-4 bg-white rounded-lg shadow-sm w-full md:w-auto">
+                        <p class="font-semibold">2. Limpieza</p>
+                        <p class="text-xs text-slate-500">Eliminación de HTML, tokenización</p>
+                    </div>
+                    <div class="text-2xl text-slate-400 mx-4">&#8594;</div>
+                    <div class="text-center p-4 bg-white rounded-lg shadow-sm w-full md:w-auto">
+                        <p class="font-semibold">3. Vectorización</p>
+                        <p class="text-xs text-slate-500">Texto a vectores (TF-IDF)</p>
+                    </div>
+                    <div class="text-2xl text-slate-400 mx-4">&#8594;</div>
+                    <div class="text-center p-4 bg-white rounded-lg shadow-sm w-full md:w-auto">
+                        <p class="font-semibold">4. Modelado</p>
+                        <p class="text-xs text-slate-500">Clasificación binaria</p>
+                    </div>
+                    <div class="text-2xl text-slate-400 mx-4">&#8594;</div>
+                    <div class="text-center p-4 bg-white rounded-lg shadow-sm w-full md:w-auto">
+                        <p class="font-semibold">5. Evaluación</p>
+                        <p class="text-xs text-slate-500">Métricas de precisión y F1-score</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="modelo" class="section">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                     <h2 class="text-2xl font-semibold text-slate-900">Prueba el Analizador</h2>
+                     <p class="mt-2 text-slate-600">Introduce una reseña de película en el siguiente campo y nuestro modelo (simulado) predecirá el sentimiento. Esta es una demostración del producto final que se construiría basado en este proyecto.</p>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-8 items-start">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="font-semibold mb-4">Escribe tu reseña:</h3>
+                        <textarea id="reviewText" class="w-full h-40 p-3 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="Ej: La película fue increíble, con actuaciones espectaculares y una trama que te atrapa desde el principio..."></textarea>
+                        <button id="analyzeBtn" class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-md transition">
+                            Analizar Sentimiento
+                        </button>
+                    </div>
+                    <div id="resultContainer" class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="font-semibold mb-2">Resultado del Análisis</h3>
+                        <div id="resultCard" class="result-card p-4 rounded-md bg-slate-100 text-center">
+                            <p id="resultText" class="text-slate-500">Esperando reseña para analizar...</p>
+                            <p id="confidenceText" class="text-sm text-slate-400 mt-1"></p>
+                        </div>
+                    </div>
+                     <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="font-semibold mb-4 text-center">Distribución de Datos del Dataset IMDb</h3>
+                        <div class="chart-container">
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                        <p class="text-center text-sm text-slate-500 mt-4">El modelo se entrena con un conjunto de datos balanceado de 50,000 reseñas, compuesto por 25,000 positivas y 25,000 negativas.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="plan" class="section">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                     <h2 class="text-2xl font-semibold text-slate-900">Plan de Ejecución del Proyecto</h2>
+                     <p class="mt-2 text-slate-600">El desarrollo del proyecto se divide en cinco fases claras, con una duración total estimada de 15 días. Este plan garantiza un progreso estructurado y la entrega de un producto de alta calidad.</p>
+                </div>
+                <div class="max-w-2xl mx-auto">
+                    <ol class="relative border-l border-slate-200">                  
+                        <li class="mb-10 ml-4">
+                            <div class="absolute w-3 h-3 bg-slate-200 rounded-full mt-1.5 -left-1.5 border border-white"></div>
+                            <time class="mb-1 text-sm font-normal leading-none text-slate-400">Días 1-2</time>
+                            <h3 class="text-lg font-semibold text-slate-900">Fase 1: Recolección y Exploración de Datos</h3>
+                            <p class="text-base font-normal text-slate-500">Descarga y análisis exploratorio del dataset para entender sus características.</p>
+                        </li>
+                        <li class="mb-10 ml-4">
+                            <div class="absolute w-3 h-3 bg-slate-200 rounded-full mt-1.5 -left-1.5 border border-white"></div>
+                            <time class="mb-1 text-sm font-normal leading-none text-slate-400">Días 3-5</time>
+                            <h3 class="text-lg font-semibold text-slate-900">Fase 2: Preprocesamiento de Datos</h3>
+                            <p class="text-base font-normal text-slate-500">Limpieza y transformación de las reseñas para prepararlas para el modelado.</p>
+                        </li>
+                        <li class="mb-10 ml-4">
+                            <div class="absolute w-3 h-3 bg-slate-200 rounded-full mt-1.5 -left-1.5 border border-white"></div>
+                            <time class="mb-1 text-sm font-normal leading-none text-slate-400">Días 6-10</time>
+                            <h3 class="text-lg font-semibold text-slate-900">Fase 3: Modelado</h3>
+                            <p class="text-base font-normal text-slate-500">Entrenamiento y evaluación de diferentes algoritmos de clasificación.</p>
+                        </li>
+                        <li class="mb-10 ml-4">
+                            <div class="absolute w-3 h-3 bg-slate-200 rounded-full mt-1.5 -left-1.5 border border-white"></div>
+                            <time class="mb-1 text-sm font-normal leading-none text-slate-400">Días 11-13</time>
+                            <h3 class="text-lg font-semibold text-slate-900">Fase 4: Evaluación y Refinamiento</h3>
+                            <p class="text-base font-normal text-slate-500">Ajuste de hiperparámetros y análisis detallado de los resultados del mejor modelo.</p>
+                        </li>
+                        <li class="ml-4">
+                            <div class="absolute w-3 h-3 bg-slate-200 rounded-full mt-1.5 -left-1.5 border border-white"></div>
+                            <time class="mb-1 text-sm font-normal leading-none text-slate-400">Días 14-15</time>
+                            <h3 class="text-lg font-semibold text-slate-900">Fase 5: Documentación y Presentación</h3>
+                            <p class="text-base font-normal text-slate-500">Preparación del informe final y la presentación de resultados.</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <footer>
+                <p class="text-center text-sm text-slate-400 mt-12 bg-blue-200 py-4">Proyecto desarrollado por Nilberth Rafael Escobar Mérida - Agosto de 2025</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab');
+            const sections = document.querySelectorAll('.section');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.dataset.tab;
+
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('tab-inactive');
+                    });
+                    tab.classList.remove('tab-inactive');
+                    tab.classList.add('tab-active');
+
+                    sections.forEach(section => {
+                        section.classList.remove('section-active');
+                        if (section.id === tabId) {
+                            section.classList.add('section-active');
+                        }
+                    });
+                });
+            });
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const reviewText = document.getElementById('reviewText');
+            const resultText = document.getElementById('resultText');
+            const confidenceText = document.getElementById('confidenceText');
+            const resultCard = document.getElementById('resultCard');
+
+            analyzeBtn.addEventListener('click', () => {
+                const text = reviewText.value.toLowerCase().trim();
+                
+                if (text.length === 0) {
+                    resultText.textContent = "Por favor, introduce una reseña.";
+                    confidenceText.textContent = "";
+                    resultCard.className = 'result-card p-4 rounded-md bg-yellow-100 text-yellow-800 text-center';
+                    return;
+                }
+
+                const positiveWords = ['buena', 'excelente', 'increíble', 'maravillosa', 'genial', 'espectacular', 'fantástica', 'perfecta', 'mejor'];
+                const negativeWords = ['mala', 'terrible', 'aburrida', 'horrible', 'pésima', 'decepcionante', 'peor', 'lenta'];
+
+                let positiveScore = 0;
+                let negativeScore = 0;
+
+                const words = text.split(/\s+/);
+                words.forEach(word => {
+                    if (positiveWords.includes(word)) positiveScore++;
+                    if (negativeWords.includes(word)) negativeScore++;
+                });
+
+                let sentiment = 'Neutro';
+                let confidence = Math.random() * (0.98 - 0.75) + 0.75; 
+
+                if (positiveScore > negativeScore) {
+                    sentiment = 'Positivo';
+                    resultCard.className = 'result-card p-4 rounded-md bg-green-100 text-green-800 text-center';
+                    resultText.innerHTML = `&#128077; ${sentiment}`;
+                } else if (negativeScore > positiveScore) {
+                    sentiment = 'Negativo';
+                    resultCard.className = 'result-card p-4 rounded-md bg-red-100 text-red-800 text-center';
+                    resultText.innerHTML = `&#128078; ${sentiment}`;
+                } else {
+                    resultCard.className = 'result-card p-4 rounded-md bg-slate-100 text-slate-800 text-center';
+                    resultText.innerHTML = `&#129300; ${sentiment}`;
+                }
+                
+                confidenceText.textContent = `Confianza de la predicción: ${(confidence * 100).toFixed(2)}%`;
+            });
+            
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Reseñas Positivas', 'Reseñas Negativas'],
+                    datasets: [{
+                        label: 'Distribución de Sentimiento',
+                        data: [25000, 25000],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed.toLocaleString('es-ES');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
